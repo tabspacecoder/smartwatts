@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=420, initial-scale=1.0" />
+  <title>LightMenu - Home Overview</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      margin: 0;
+      background-color: #070709;
+      color: #F5F5F7;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    .popover-card {
+      width: 360px;
+      background-color: #131315;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.40);
+    }
+    .toggle-track {
+      width: 46px;
+      height: 28px;
+      border-radius: 9999px;
+      padding: 2px;
+      transition: background-color 180ms ease;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      border: none;
+    }
+    .toggle-track[data-on="true"] {
+      background-color: #0A84FF;
+    }
+    .toggle-track[data-on="false"] {
+      background-color: #3A3A40;
+    }
+    .toggle-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .toggle-track[data-on="true"] .toggle-thumb {
+      transform: translateX(18px);
+    }
+    .toggle-track[data-on="false"] .toggle-thumb {
+      transform: translateX(0px);
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex flex-col items-center bg-[#070709]">
+  <!-- Minimal dark macOS menu-bar header strip -->
+  <header class="w-full h-8 bg-[#16161A]/95 border-b border-white/[0.08] px-4 flex items-center justify-between select-none">
+    <div class="flex items-center gap-3 text-[12px] font-medium text-[#A1A1A8]">
+      <svg class="w-3.5 h-3.5 text-[#F5F5F7]" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516.024.034 1.52.087 2.475-1.258.955-1.345.762-2.391.728-2.43Zm3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422.212-2.189 1.675-2.789 1.698-2.854.023-.065-.597-.79-1.254-1.157a3.692 3.692 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56.244.729.625 1.924 1.273 2.796.576.984 1.34 1.667 1.659 1.899.319.232 1.219.386 1.843.067.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758.347-.79.505-1.217.473-1.282Z"/>
+      </svg>
+      <span class="text-[#F5F5F7] font-semibold">LightMenu</span>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <!-- Active LightMenu menu-bar icon -->
+      <div class="h-5 px-2 rounded bg-white/[0.14] flex items-center justify-center" title="LightMenu">
+        <svg class="w-3.5 h-3.5 text-[#F5F5F7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18h6" />
+          <path d="M10 22h4" />
+          <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+        </svg>
+      </div>
+      <!-- Wi-Fi icon -->
+      <svg class="w-3.5 h-3.5 text-[#F5F5F7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+        <line x1="12" y1="20" x2="12.01" y2="20" />
+      </svg>
+      <span class="text-[12px] font-medium text-[#F5F5F7] tabular">Tue 14:28</span>
+    </div>
+  </header>
+
+  <!-- Centered 360px macOS Popover -->
+  <main class="w-full flex flex-col items-center pt-2.5 pb-8 px-[30px]">
+    <!-- Subtle popover caret -->
+    <div class="w-full max-w-[360px] flex justify-end pr-[72px] -mb-[1px] z-10">
+      <div class="w-3 h-3 rotate-45 bg-surface border-l border-t border-surface-border"></div>
+    </div>
+
+    <section class="popover-card flex flex-col gap-4" aria-label="LightMenu Popover">
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-col gap-0.5">
+          <h1 class="text-[15px] font-semibold tracking-[-0.01em] text-text-primary leading-tight">LightMenu</h1>
+          <div class="flex items-center gap-1.5 text-[12px] text-text-secondary tabular">
+            <span class="w-1.5 h-1.5 rounded-full bg-status-ok inline-block shrink-0"></span>
+            <span>3 devices · 2 active</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          aria-label="Rescan devices"
+          class="w-8 h-8 rounded-full bg-control border border-white/[0.06] flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Electricity Summary Card (clickable) -->
+      <a
+        href="#all-plugs"
+        class="block rounded-[18px] bg-preview-bg border border-preview-border p-4 hover:border-white/[0.14] transition-colors"
+      >
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="flex flex-col gap-0.5">
+            <div class="text-[23px] font-semibold tracking-[-0.02em] text-text-primary leading-none tabular">77.7 W</div>
+            <div class="text-[12px] text-text-secondary tabular mt-1">1.42 kWh today</div>
+          </div>
+          <span class="inline-flex items-center gap-1 text-[12px] font-medium text-text-secondary">
+            <span>All plugs</span>
+            <span aria-hidden="true" class="text-[13px] leading-none">›</span>
+          </span>
+        </div>
+
+        <!-- Compact 24-bar mini hourly sparkline -->
+        <div class="w-full h-9 flex items-end gap-[3px]" aria-label="24-hour power sparkline">
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/25" style="height: 28%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/25" style="height: 22%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/25" style="height: 18%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/25" style="height: 18%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/25" style="height: 20%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/25" style="height: 24%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/35" style="height: 40%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/45" style="height: 58%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/50" style="height: 66%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/45" style="height: 54%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/45" style="height: 50%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/55" style="height: 70%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/60" style="height: 76%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/55" style="height: 68%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]" style="height: 82%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/35" style="height: 42%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/35" style="height: 38%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/45" style="height: 52%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/60" style="height: 78%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/70" style="height: 96%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/60" style="height: 80%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/45" style="height: 56%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/35" style="height: 40%"></div>
+          <div class="flex-1 rounded-t-[2px] bg-[#30D158]/25" style="height: 26%"></div>
+        </div>
+      </a>
+
+      <!-- Lights Section -->
+      <div class="flex flex-col gap-2">
+        <h2 class="text-[12px] font-medium text-text-secondary px-0.5">Lights</h2>
+        <div class="flex flex-col gap-2">
+          <!-- Row 1: Light -->
+          <div class="min-h-[58px] rounded-[16px] bg-control px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <a href="#light-detail" class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 bg-[#FFE6BA]/15">
+                <span class="w-3.5 h-3.5 rounded-full bg-[#FFE6BA] shadow-[0_0_10px_rgba(255,230,186,0.65)]"></span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="text-[15px] font-semibold tracking-[-0.01em] text-text-primary leading-snug">Light</span>
+                <span class="text-[12px] text-text-secondary tabular leading-snug">White · 90% · 6350K</span>
+              </div>
+            </a>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-text-secondary/60 text-[14px] leading-none" aria-hidden="true">›</span>
+              <button type="button" class="toggle-track" data-on="true" aria-label="Toggle Light" onclick="this.dataset.on = this.dataset.on === 'true' ? 'false' : 'true'">
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 2: Desk Strip -->
+          <div class="min-h-[58px] rounded-[16px] bg-control px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <a href="#desk-strip" class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 bg-[#FF9F0A]/15">
+                <span class="w-3.5 h-3.5 rounded-full bg-[#FF9F0A] shadow-[0_0_10px_rgba(255,159,10,0.6)]"></span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="text-[15px] font-semibold tracking-[-0.01em] text-text-primary leading-snug">Desk Strip</span>
+                <span class="text-[12px] text-text-secondary tabular leading-snug">Color · 72%</span>
+              </div>
+            </a>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-text-secondary/60 text-[14px] leading-none" aria-hidden="true">›</span>
+              <button type="button" class="toggle-track" data-on="true" aria-label="Toggle Desk Strip" onclick="this.dataset.on = this.dataset.on === 'true' ? 'false' : 'true'">
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart Plugs Section -->
+      <div class="flex flex-col gap-2">
+        <h2 class="text-[12px] font-medium text-text-secondary px-0.5">Smart Plugs</h2>
+        <div class="flex flex-col gap-2">
+          <!-- Row 1: Rest all -->
+          <div class="min-h-[58px] rounded-[16px] bg-control px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <a href="#plug-rest-all" class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-7 h-7 rounded-[9px] bg-[#2A2A30] flex items-center justify-center shrink-0 text-text-primary">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22v-5" />
+                  <path d="M9 8V2" />
+                  <path d="M15 8V2" />
+                  <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" />
+                </svg>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="text-[15px] font-semibold tracking-[-0.01em] text-text-primary leading-snug">Rest all</span>
+                <div class="flex items-center gap-1.5 text-[12px] text-text-secondary tabular leading-snug">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-ok inline-block shrink-0"></span>
+                  <span>77.7 W · 235.0 V</span>
+                </div>
+              </div>
+            </a>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-text-secondary/60 text-[14px] leading-none" aria-hidden="true">›</span>
+              <button type="button" class="toggle-track" data-on="true" aria-label="Toggle Rest all" onclick="this.dataset.on = this.dataset.on === 'true' ? 'false' : 'true'">
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 2: Heater -->
+          <div class="min-h-[58px] rounded-[16px] bg-control px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <a href="#plug-heater" class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-7 h-7 rounded-[9px] bg-[#18181B] flex items-center justify-center shrink-0 text-text-secondary">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22v-5" />
+                  <path d="M9 8V2" />
+                  <path d="M15 8V2" />
+                  <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" />
+                </svg>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="text-[15px] font-semibold tracking-[-0.01em] text-text-primary/80 leading-snug">Heater</span>
+                <span class="text-[12px] text-text-secondary tabular leading-snug">Standby · 0.0 W</span>
+              </div>
+            </a>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-text-secondary/40 text-[14px] leading-none" aria-hidden="true">›</span>
+              <button type="button" class="toggle-track" data-on="false" aria-label="Toggle Heater" onclick="this.dataset.on = this.dataset.on === 'true' ? 'false' : 'true'">
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
