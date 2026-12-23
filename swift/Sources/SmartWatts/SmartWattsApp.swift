@@ -77,7 +77,7 @@ final class SmartWattsApp: NSObject, NSApplicationDelegate {
                     title = entry.name
                     isOn = entry.lightState.isOn
                 case .plug:
-                    isOn = entry.plugState.isOn == true
+                    isOn = entry.plugState.effectiveIsOn == true
                     if isOn, let w = entry.plugState.watts {
                         title = "\(entry.name) - \(String(format: "%.1f W", w))"
                     } else {

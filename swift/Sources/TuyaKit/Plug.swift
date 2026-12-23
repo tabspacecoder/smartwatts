@@ -9,6 +9,9 @@ public enum PlugDP {
     public static let powerDeciW = "19"   // cur_power: int, 0.1 W
     public static let voltageDeciV = "20" // cur_voltage: int, 0.1 V
     public static let fault = "26"        // fault: int bitmap (0 = normal)
+
+    /// Full set of plug DPs to request with `updateDPS` so power and countdown stay in sync.
+    public static let allStatusIDs: [Int] = [1, 9, 17, 18, 19, 20]
 }
 
 /// What a smart plug is doing and measuring, assembled from datapoint updates.
@@ -23,6 +26,13 @@ public struct PlugState: Sendable, Equatable {
 
     public var amps: Double? {
         milliamps.map { Double($0) / 1000.0 }
+    }
+
+    /// Reported relay state when DP 1 is known; otherwise infers `true` if live power draw is active.
+    public var effectiveIsOn: Bool? {
+        if let isOn { return isOn }
+        if let watts, watts > 0.5 { return true }
+        return nil
     }
 
     public init(

@@ -270,7 +270,7 @@ final class DeviceManager {
         entries.reduce(0) { count, entry in
             switch entry.kind {
             case .light: return count + (entry.lightState.isOn ? 1 : 0)
-            case .plug: return count + (entry.plugState.isOn == true ? 1 : 0)
+            case .plug: return count + (entry.plugState.effectiveIsOn == true ? 1 : 0)
             }
         }
     }
@@ -280,7 +280,7 @@ final class DeviceManager {
     }
 
     var anyPlugOn: Bool {
-        plugs.contains { $0.plugState.isOn == true }
+        plugs.contains { $0.plugState.effectiveIsOn == true }
     }
 
     var anySearchingOrUnreachable: Bool {
@@ -404,7 +404,8 @@ final class DeviceManager {
                 try await conn.connect()
                 try await conn.query()
                 if entry.kind == .plug {
-                    try? await conn.updateDPS([17, 18, 19, 20])
+                    try? await Task.sleep(nanoseconds: 150_000_000)
+                    try? await conn.updateDPS(PlugDP.allStatusIDs)
                 }
                 entry.status = .connected
                 self.onChange?()
@@ -415,7 +416,8 @@ final class DeviceManager {
                     try await conn.connect()
                     try await conn.query()
                     if entry.kind == .plug {
-                        try? await conn.updateDPS([17, 18, 19, 20])
+                        try? await Task.sleep(nanoseconds: 150_000_000)
+                        try? await conn.updateDPS(PlugDP.allStatusIDs)
                     }
                     entry.status = .connected
                 } catch {
@@ -543,7 +545,7 @@ final class DeviceManager {
                 for entry in self.plugs where entry.status == .connected {
                     guard let conn = entry.connection else { continue }
                     Task {
-                        try? await conn.updateDPS([17, 18, 19, 20])
+                        try? await conn.updateDPS(PlugDP.allStatusIDs)
                     }
                 }
             }
@@ -572,7 +574,8 @@ final class DeviceManager {
         Task {
             do {
                 try await conn.set(PlugCommand.power(isOn))
-                try? await conn.updateDPS([17, 18, 19, 20])
+                try? await Task.sleep(nanoseconds: 150_000_000)
+                try? await conn.updateDPS(PlugDP.allStatusIDs)
             } catch {
                 try? await conn.connect()
                 try? await conn.set(PlugCommand.power(isOn))
@@ -602,7 +605,7 @@ final class DeviceManager {
         case .light:
             setLightPower(deviceID: deviceID, isOn: !entry.lightState.isOn)
         case .plug:
-            let next = !(entry.plugState.isOn ?? false)
+            let next = !(entry.plugState.effectiveIsOn ?? false)
             setPlugPower(deviceID: deviceID, isOn: next)
         }
     }
@@ -662,7 +665,13 @@ final class DeviceManager {
     static func plugSubtitle(_ state: PlugState, status: DeviceConnectionStatus) -> String {
         if status == .searchingLAN { return "Searching LAN…" }
         if status == .unreachable { return "Unreachable" }
-        guard state.isOn == true else {
+        guard let effectiveOn = state.effectiveIsOn else {
+            if let v = state.volts {
+                return "Syncing… · \(String(format: "%.1f V", v))"
+            }
+            return status == .connecting ? "Connecting…" : "Syncing…"
+        }
+        guard effectiveOn else {
             if let v = state.volts {
                 return "Off · \(String(format: "%.1f V", v))"
             }

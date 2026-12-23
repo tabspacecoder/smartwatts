@@ -303,18 +303,19 @@ final class PlugDetailView: NSView, CapsuleSegmentedDelegate {
         statusDot.layer?.backgroundColor = healthy ? D.statusOk.cgColor : D.statusWarn.cgColor
         statusLabel.stringValue = DeviceManager.plugHeaderSubtitle(entry.plugState, status: entry.status)
 
-        let isOn = entry.plugState.isOn == true
+        let effectiveOn = entry.plugState.effectiveIsOn
+        let isOn = effectiveOn == true
         powerSwitch.state = isOn ? .on : .off
 
-        let watts = isOn ? (entry.plugState.watts ?? 0) : 0
-        powerValue.stringValue = entry.plugState.watts == nil && entry.plugState.isOn == nil
+        let watts = (effectiveOn != false) ? (entry.plugState.watts ?? 0) : 0
+        powerValue.stringValue = entry.plugState.watts == nil && effectiveOn == nil
             ? "--"
             : DeviceManager.formatWatts(watts)
         powerActiveDot.isHidden = !(isOn && watts > 0.5)
 
         todayValue.stringValue = DeviceManager.formatKWh(energyStore.todayKWh(deviceIDs: [entry.id]))
         voltageValue.stringValue = DeviceManager.formatVolts(entry.plugState.volts)
-        currentValue.stringValue = DeviceManager.formatCurrent(milliamps: isOn ? entry.plugState.milliamps : 0)
+        currentValue.stringValue = DeviceManager.formatCurrent(milliamps: effectiveOn != false ? entry.plugState.milliamps : 0)
 
         countdownValueLabel.stringValue = DeviceManager.formatCountdown(seconds: entry.plugState.countdownSeconds)
 
@@ -675,8 +676,8 @@ final class AllEnergyView: NSView, CapsuleSegmentedDelegate {
             let plugKWh = manager.todayKWh(for: entry.id)
             let share = todayTotalKWh > 0 ? min(1, plugKWh / todayTotalKWh) : 0
             let pct = Int((share * 100).rounded())
-            let isOn = entry.plugState.isOn == true
-            let watts = isOn ? (entry.plugState.watts ?? 0) : 0
+            let isOn = entry.plugState.effectiveIsOn
+            let watts = (isOn != false) ? (entry.plugState.watts ?? 0) : 0
             let fillColor = idx == 0 ? D.statusOk : D.switchOn
 
             let card = ClickableCardView(backgroundColor: D.control, cornerRadius: 14)

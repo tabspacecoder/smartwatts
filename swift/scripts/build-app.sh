@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO_ROOT="$(cd .. && pwd)"
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 APP="build/SmartWatts.app"
 
 swift build -c release --product SmartWatts

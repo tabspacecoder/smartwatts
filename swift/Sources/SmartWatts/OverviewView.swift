@@ -273,7 +273,7 @@ final class OverviewView: NSView {
         for entry in manager.plugs {
             guard let row = plugRows[entry.id] else { continue }
             let healthy = entry.status == .connected
-            let isOn = entry.plugState.isOn == true
+            let isOn = entry.plugState.effectiveIsOn == true
             row.dot.layer?.backgroundColor = healthy
                 ? (isOn ? D.statusOk.cgColor : D.textSecondary.cgColor)
                 : D.statusWarn.cgColor

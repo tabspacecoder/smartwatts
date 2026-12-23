@@ -183,7 +183,7 @@ func runPlug(args: [String]) async {
         if let command {
             try await conn.set(command)
         }
-        try? await conn.updateDPS([17, 18, 19, 20])
+        try? await conn.updateDPS(PlugDP.allStatusIDs)
         var state = PlugState()
         state.merge(try await conn.status())
         print("\(plug.name)  \(describe(state))")

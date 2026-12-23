@@ -193,6 +193,20 @@ final class TuyaKitTests: XCTestCase {
 
         XCTAssertEqual(PlugCommand.power(false), ["1": .bool(false)])
         XCTAssertEqual(PlugCommand.countdown(seconds: -5), ["9": .int(0)])
+        XCTAssertTrue(PlugDP.allStatusIDs.contains(1))
+        XCTAssertTrue(PlugDP.allStatusIDs.contains(9))
+
+        var inferred = PlugState()
+        inferred.merge([PlugDP.powerDeciW: .int(777), PlugDP.voltageDeciV: .int(2350)])
+        XCTAssertNil(inferred.isOn)
+        XCTAssertEqual(inferred.effectiveIsOn, true)
+
+        var standbyUnknown = PlugState()
+        standbyUnknown.merge([PlugDP.powerDeciW: .int(0), PlugDP.voltageDeciV: .int(2403)])
+        XCTAssertNil(standbyUnknown.effectiveIsOn)
+
+        inferred.merge([PlugDP.power: .bool(false)])
+        XCTAssertEqual(inferred.effectiveIsOn, false)
         XCTAssertEqual(PlugCommand.countdown(seconds: 100_000), ["9": .int(86400)])
     }
 
