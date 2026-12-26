@@ -105,7 +105,7 @@ struct ToggleLightIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let on = UserDefaults.standard.bool(forKey: "ui.isOn")
         try await withBulb { try await $0.set(BulbCommand.power(!on)) }
-        return .result(dialog: !on ? "Light is on" : "Light is off")
+        return .result(dialog: !on ? IntentDialog("Light is on") : IntentDialog("Light is off"))
     }
 }
 

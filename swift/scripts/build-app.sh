@@ -37,6 +37,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSUIElement</key><true/>
   <key>NSLocalNetworkUsageDescription</key>
   <string>SmartWatts talks to your Tuya-compatible lights and smart plugs directly over your local network.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>The Music scene follows the beat of what your Mac is playing. Audio is analysed on this Mac and never stored or sent.</string>
 </dict>
 </plist>
 PLIST

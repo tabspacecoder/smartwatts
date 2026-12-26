@@ -10,6 +10,21 @@ Built as a pure-AppKit popover with the **Tuya LAN protocol (v3.5)** and pure-Sw
 
 Also included: the native Swift `swctl` CLI over the same LAN protocol (`swctl devices | discover | status | on | off | colour red | plug <name> | energy`), handy for scripts and shortcuts.
 
+<table>
+  <tr>
+    <th>Home overview</th>
+    <th>Light: Music scene</th>
+    <th>Smart plug</th>
+    <th>All plugs</th>
+  </tr>
+  <tr valign="top">
+    <td><img src="assets/screenshots/home.png" alt="SmartWatts Home overview" width="200" /></td>
+    <td><img src="assets/screenshots/light-music.png" alt="SmartWatts Light: Music scene" width="200" /></td>
+    <td><img src="assets/screenshots/plug.png" alt="SmartWatts Smart plug" width="200" /></td>
+    <td><img src="assets/screenshots/electricity.png" alt="SmartWatts All plugs" width="200" /></td>
+  </tr>
+</table>
+
 > Originally evolved from [`tabspacecoder/lightctl`](https://github.com/tabspacecoder/lightctl) (archived).
 
 ---
@@ -81,7 +96,8 @@ First launch asks for **Local Network** permission. Allow it in **System Setting
 ## Using the app
 
 - **Home Overview:** see all configured lights and smart plugs at a glance, live total wattage, toggle power independently, and drill into any device or combined electricity view.
-- **Light Detail:** **Color tab** (hue/saturation wheel + brightness + scenes: Romantic, Party, Gaming, Developer), **White tab** (2000-6500 K + scenes: Reading, Focus, Relax, Night), and **Screen Sync** (follows the dominant display color, continues syncing with popover closed).
+- **Light Detail:** **Color tab** (hue/saturation wheel + brightness + scenes: Romantic, Party, Disco, Music, Gaming, Developer), **White tab** (2000-6500 K + scenes: Reading, Focus, Relax, Night), and **Screen Sync** (follows the dominant display color, continues syncing with popover closed).
+- **Disco & Music scenes:** Disco jumps between vivid colours twice a second. Music changes colour on the beat of whatever the Mac is playing, and holds its colour when nothing is. The first use asks for **System Audio Recording** permission (macOS 14.2+); audio is analysed in memory and never stored or sent. Changes stay under 3 a second for photosensitivity.
 - **Smart Plug Detail:** power toggle, countdown timer, live telemetry (`W`, `V`, `mA`), and interactive **24-hour / 7-day** energy bar chart.
 - **All Plugs Electricity:** combined live draw, Today `kWh`, peak hour, 24-hour / 7-day chart, and per-plug breakdown bars. Hourly readings are integrated locally into `~/.config/lightctl/energy.json` (override with `$LIGHTCTL_ENERGY_PATH`) while the Mac is awake on your home network.
 - **Right-click the menu bar icon:** quick power toggles for all lights and plugs (with live Watts), Rescan Local Network, Open SmartWatts, Quit SmartWatts.
@@ -105,6 +121,7 @@ swctl status [-d <name|id>]                       # light state
 swctl on | off | toggle [-d <name|id>]
 swctl white 3000K 70 [-d <name|id>]
 swctl colour red [-d <name|id>]
+swctl disco 60 [-d <name|id>]                      # colour jumps for 60 s, then restore the light
 swctl plug <name|id> [status | on | off | toggle | countdown <min|off>]
 swctl energy [name|all] [--7d]                    # Today kWh + 24h (or 7d) terminal chart
 ```

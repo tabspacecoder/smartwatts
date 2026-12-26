@@ -13,6 +13,7 @@ swctl: control Tuya lights & smart plugs over the LAN
   smartwatts warm | cool [-d <name|id>]                   warm (2800 K) / cool (6500 K) white at full brightness
   swctl white <kelvin|0-1000> [%] [-d <name|id>]     e.g. swctl white 3000K 70
   swctl colour <name|#rrggbb> [%] [-d <name|id>]     e.g. swctl colour red, swctl colour #ff6600 40
+  swctl disco [seconds] [-d <name|id>]               jump between colours (default 30 s), then restore the light
   swctl natural [-d <name|id>]                       apply the Natural Light white for the current time
   swctl colours                                      list colour names
 
@@ -323,6 +324,27 @@ struct SmartWattsCLI {
                     fail("unknown colour '\(raw)'; try: swctl colours")
                 }
                 command = BulbCommand.colour(hsv)
+            case "disco":
+                let seconds = args.first.map { Int($0) ?? 0 } ?? 30
+                guard (1...3600).contains(seconds) else {
+                    fail("usage: swctl disco [seconds]")
+                }
+                var before = BulbState(); before.merge(try await bulb.status())
+                var disco = Disco()
+                try await bulb.set(BulbCommand.colour(disco.next(brightness: 1000)))
+                for _ in 1..<(seconds * 2) {
+                    try await Task.sleep(for: Disco.beat)
+                    try await bulb.set([BulbDP.colour: .string(disco.next(brightness: 1000).hex)])
+                }
+                try await Task.sleep(for: Disco.beat)
+                // Put back the colour, then the white values, mode and power it had before.
+                var restore: DPS = [:]
+                if let c = before.colour { restore[BulbDP.colour] = .string(c.hex) }
+                if let b = before.brightness { restore[BulbDP.brightness] = .int(b) }
+                if let t = before.temperature { restore[BulbDP.temperature] = .int(t) }
+                if let m = before.mode { restore[BulbDP.mode] = .string(m.rawValue) }
+                if let on = before.isOn { restore[BulbDP.power] = .bool(on) }
+                command = restore
             case "natural":
                 let t = NaturalLight.target()
                 print("Natural Light: \(t.phase) · \(t.kelvin) K · \(t.brightness / 10)%")

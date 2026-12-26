@@ -2,6 +2,16 @@
 
 All notable changes to SmartWatts are documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Disco scene:** jumps between vivid colours twice a second. Also `swctl disco [seconds]`, which restores the light afterwards.
+- **Music scene:** changes colour on the beat of whatever the Mac is playing, using a Core Audio tap (macOS 14.2+, System Audio Recording permission) and an on-device beat detector.
+
+### Fixed
+- `ToggleLightIntent` now compiles with Swift 6.1.
+- Animated scenes stay highlighted while they run.
+
 ## [1.0.1] - 2026-12-23
 
 ### Fixed

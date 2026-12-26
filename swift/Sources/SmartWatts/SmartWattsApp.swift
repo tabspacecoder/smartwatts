@@ -295,6 +295,8 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
     private var statusLabel: NSTextField?
     private var paused = false
     private var cycleTask: Task<Void, Never>?
+    private var cycleLightID: String?   // the light the animated scene is running on
+    private var musicHeard = false
 
     // Screen mode
     private let engine = ScreenSyncEngine()
@@ -529,7 +531,9 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
             return
         }
         switch entry.status {
-        case .connected: setStatusLine("Connected")
+        case .connected:
+            let onMusic = cycleTask != nil && cycleLightID == entry.id && entry.lightState.sceneID == "music"
+            setStatusLine(!onMusic ? "Connected" : musicHeard ? "Following music" : "Waiting for music")
         case .connecting: setStatusLine("Connecting…")
         case .searchingLAN: setStatusLine("Searching LAN…")
         case .unreachable: setStatusLine("Unreachable")
@@ -1129,6 +1133,9 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
 
     private func fillScenes() {
         scenesStack?.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        // Six colour scenes only fit at their own widths; the four white ones share the row evenly.
+        scenesStack?.distribution = sceneSet().count > 5 ? .equalSpacing : .fillEqually
+        scenesStack?.spacing = sceneSet().count > 5 ? 0 : 8
         for scene in sceneSet() {
             let cell = SceneCell(scene: scene)
             cell.delegate = self
@@ -1235,7 +1242,7 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
     private func setStatusLine(_ text: String) {
         statusLine = text
         statusLabel?.stringValue = text
-        let healthy = (text == "Connected" || text == "Following screen")
+        let healthy = ["Connected", "Following screen", "Following music"].contains(text)
         statusDot?.layer?.backgroundColor = healthy ? D.statusOk.cgColor : D.statusWarn.cgColor
     }
 
@@ -1253,6 +1260,7 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
         if let entry = activeLightEntry {
             entry.lightState.isOn = uiState.isOn
             deviceManager.persistLightState(for: entry)
+            if !uiState.isOn, cycleLightID == entry.id { stopCycle() }
         }
         if uiState.mode == .screen {
             if uiState.isOn { beginScreenSyncIfPermitted() }
@@ -1263,8 +1271,7 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
     }
 
     func capsuleSegmented(_ control: CapsuleSegmentedControl, didSelect index: Int) {
-        cycleTask?.cancel()
-        cycleTask = nil
+        stopCycle()
         let newMode: LightMode = (index == 0) ? .colour : (index == 1) ? .white : .screen
         guard newMode != uiState.mode else { return }
 
@@ -1360,6 +1367,8 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
         cycleTask?.cancel()
         cycleTask = nil
         guard scene.cycle, uiState.sceneID == scene.id, uiState.isOn, uiState.mode == .colour else { return }
+        if scene.id != "party" { startBeats(scene); return }
+        cycleLightID = activeLightEntry?.id
         cycleTask = Task { [weak self] in
             var hue: Double = 0
             while !Task.isCancelled {
@@ -1373,6 +1382,59 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
                 try? await Task.sleep(nanoseconds: 200_000_000)
             }
         }
+    }
+
+    /// Disco keeps a steady beat; Music changes on the beat of whatever the Mac is playing and
+    /// holds its colour when nothing is. Stays with the light it was started on, whichever page
+    /// is open. Sends the colour datapoint only (the tap already set power and mode), so a beat
+    /// that lands late can't switch the light back on.
+    private func startBeats(_ scene: Scene) {
+        guard let entry = activeLightEntry else { return }
+        musicHeard = false
+        cycleLightID = entry.id
+        cycleTask = Task { [weak self] in
+            // Without this, App Nap slows the loop once the popover closes.
+            let activity = ProcessInfo.processInfo.beginActivity(
+                options: .userInitiatedAllowingIdleSystemSleep, reason: scene.name)
+            let music = scene.id == "music" ? MusicListener() : nil
+            music?.start()
+            defer { music?.stop(); ProcessInfo.processInfo.endActivity(activity) }
+
+            var disco = Disco()
+            var lastChange = ContinuousClock.now
+            while true {
+                try? await Task.sleep(for: music == nil ? Disco.beat : .milliseconds(15))
+                guard !Task.isCancelled, let self else { return }
+                let light = entry.lightState
+                guard light.sceneID == scene.id, light.isOn, light.mode == .colour else {
+                    self.stopCycle() // switched off or changed from elsewhere
+                    return
+                }
+                if let music {
+                    let beat = music.takeBeat()
+                    if music.hearsMusic != self.musicHeard {
+                        self.musicHeard.toggle()
+                        self.refreshLightStatus()
+                    }
+                    guard beat, lastChange.duration(to: .now) >= .seconds(BeatDetector.minGap) else { continue }
+                    lastChange = .now
+                }
+                let colour = disco.next(brightness: Int(light.brightness * 1000))
+                entry.lightBridge.set([BulbDP.colour: .string(colour.hex)])
+            }
+        }
+    }
+
+    private func stopCycle() {
+        cycleTask?.cancel()
+        cycleTask = nil
+        cycleLightID = nil
+        refreshLightStatus()
+    }
+
+    private func refreshLightStatus() {
+        guard uiState.mode != .screen, let entry = activeLightEntry else { return }
+        updateLightStatusFromEntry(entry)
     }
 
     func sceneWasTapped(_ scene: Scene) {
@@ -1393,8 +1455,10 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
                 h: Int(scene.hue), s: Int(scene.saturation * 1000), v: Int(scene.brightness * 1000)
             )))
         }
+        if let entry = activeLightEntry { entry.lightState = uiState }
+        startCycleIfSelected(scene) // before applying, so an animated scene shows as selected
         applyLightAll(animated: true)
-        startCycleIfSelected(scene)
+        refreshLightStatus()
     }
 
     private func ensureOn() {
@@ -1426,7 +1490,7 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
     }
 
     private func matching() -> Scene? {
-        for scene in sceneSet() {
+        for scene in sceneSet() where !scene.cycle { // animated scenes have no fixed colour
             if scene.mode == .colour {
                 if abs(uiState.hue - scene.hue) <= 6, abs(uiState.saturation - scene.saturation) <= 0.08 {
                     return scene
@@ -1438,7 +1502,10 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
         return nil
     }
 
-    private func matches(_ scene: Scene) -> Bool { scene.id == uiState.sceneID && matching()?.id == scene.id }
+    private func matches(_ scene: Scene) -> Bool {
+        guard scene.id == uiState.sceneID else { return false }
+        return scene.cycle ? cycleTask != nil && cycleLightID == activeLightEntry?.id : matching()?.id == scene.id
+    }
 }
 
 // MARK: - Small helpers

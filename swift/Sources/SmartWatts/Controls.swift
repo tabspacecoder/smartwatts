@@ -29,13 +29,18 @@ struct Scene {
     var hue: Double = 0
     var saturation: Double = 1
     var brightness: Double = 1.0    // HANDOFF: default 100% unless told otherwise
-    var cycle: Bool { id == "party" }   // Party's rainbow swatch = animated hue cycle
+    /// Animated: Party fades, Disco jumps on a steady beat, Music jumps on the song's beat.
+    var cycle: Bool { ["party", "disco", "music"].contains(id) }
 
     static let colourScenes: [Scene] = [
         Scene(id: "romantic", name: "Romantic", mode: .colour, swatch: NSColor(hex: 0xFF3B6F), conic: false,
               hue: 349, saturation: 0.80, brightness: 0.75),
         Scene(id: "party", name: "Party", mode: .colour, swatch: NSColor(hex: 0xFF3B8D), conic: true,
               hue: 0, saturation: 1, brightness: 0.90),
+        Scene(id: "disco", name: "Disco", mode: .colour, swatch: NSColor(hex: 0xA855F7), conic: false,
+              hue: 280, saturation: 1, brightness: 1.0),
+        Scene(id: "music", name: "Music", mode: .colour, swatch: NSColor(hex: 0x7C3AED), conic: false,
+              hue: 265, saturation: 1, brightness: 1.0),
         Scene(id: "gaming", name: "Gaming", mode: .colour, swatch: NSColor(hex: 0x1A3FEE), conic: false,
               hue: 230, saturation: 1.0, brightness: 0.80),
         Scene(id: "developer", name: "Developer", mode: .colour, swatch: NSColor(hex: 0x2ED47A), conic: false,
@@ -548,7 +553,11 @@ final class SceneCell: NSView {
     }
     required init?(coder: NSCoder) { fatalError() }
 
-    override var intrinsicContentSize: NSSize { NSSize(width: NSView.noIntrinsicMetric, height: 68) }
+    /// Wide enough for the swatch and the label at its selected (heavier) weight.
+    override var intrinsicContentSize: NSSize {
+        let label = (scene.name as NSString).size(withAttributes: [.font: D.font(12, .medium)]).width
+        return NSSize(width: max(44, ceil(label) + 1), height: 68)
+    }
 
     @objc private func tapped() { delegate?.sceneWasTapped(scene) }
 
@@ -557,7 +566,19 @@ final class SceneCell: NSView {
         let sw = NSRect(x: cx - 22, y: bounds.height - 44, width: 44, height: 44)
         let circle = NSBezierPath(ovalIn: sw)
 
-        if scene.conic {
+        if scene.id == "disco" { // hard colour wedges, against Party's smooth blend
+            let colours = D.partyColors.dropLast() + [NSColor(hex: 0xFDE047)]
+            let step = 360 / CGFloat(colours.count)
+            for (i, colour) in colours.enumerated() {
+                let wedge = NSBezierPath()
+                wedge.move(to: NSPoint(x: sw.midX, y: sw.midY))
+                wedge.appendArc(withCenter: NSPoint(x: sw.midX, y: sw.midY), radius: 22,
+                                startAngle: CGFloat(i) * step, endAngle: CGFloat(i + 1) * step)
+                wedge.close()
+                colour.setFill()
+                wedge.fill()
+            }
+        } else if scene.conic {
             if let ctx = NSGraphicsContext.current?.cgContext {
                 let stops: [NSColor] = [NSColor(hex: 0xFF3B8D), NSColor(hex: 0xFFB020), NSColor(hex: 0x34D399),
                                         NSColor(hex: 0x38BDF8), NSColor(hex: 0xA855F7), NSColor(hex: 0xFF3B8D)]
@@ -574,6 +595,13 @@ final class SceneCell: NSView {
         } else {
             scene.swatch.setFill()
             circle.fill()
+            if scene.id == "music",
+               let note = NSImage(systemSymbolName: "music.note", accessibilityDescription: nil)?
+                   .withSymbolConfiguration(.init(pointSize: 19, weight: .semibold)
+                       .applying(.init(paletteColors: [.white]))) {
+                note.draw(in: NSRect(x: sw.midX - note.size.width / 2, y: sw.midY - note.size.height / 2,
+                                     width: note.size.width, height: note.size.height))
+            }
         }
 
         let ring = NSBezierPath(ovalIn: sw.insetBy(dx: 0.5, dy: 0.5))
