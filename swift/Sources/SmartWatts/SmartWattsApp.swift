@@ -1293,19 +1293,21 @@ final class PopoverController: NSViewController, CapsuleSegmentedDelegate, Colou
         applyLightAll(animated: true)
     }
 
+    /// Switching tabs must not switch the light on, so power is only sent when it is already on.
     private func sendModePayload() {
         if uiState.mode == .screen { return }
         if uiState.mode == .white {
             activeBridge?.set(BulbCommand.white(
                 brightness: Int(uiState.brightness * 1000),
-                temperature: Kelvin.toTemperature(uiState.kelvin)
+                temperature: Kelvin.toTemperature(uiState.kelvin),
+                turnOn: uiState.isOn
             ))
         } else {
             activeBridge?.set(BulbCommand.colour(HSV(
                 h: Int(uiState.hue),
                 s: Int(uiState.saturation * 1000),
                 v: Int(uiState.brightness * 1000)
-            )))
+            ), turnOn: uiState.isOn))
         }
     }
 

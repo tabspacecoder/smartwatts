@@ -348,6 +348,21 @@ final class TuyaKitTests: XCTestCase {
         )
     }
 
+    func testModeCommandsCanLeavePowerAlone() {
+        let red = HSV(h: 0, s: 1000, v: 1000)
+        XCTAssertEqual(BulbCommand.white(brightness: 720, temperature: 311)[BulbDP.power], .bool(true))
+        XCTAssertEqual(BulbCommand.colour(red)[BulbDP.power], .bool(true))
+
+        XCTAssertEqual(
+            BulbCommand.white(brightness: 720, temperature: 311, turnOn: false),
+            [BulbDP.mode: .string("white"), BulbDP.brightness: .int(720), BulbDP.temperature: .int(311)]
+        )
+        XCTAssertEqual(
+            BulbCommand.colour(red, turnOn: false),
+            [BulbDP.mode: .string("colour"), BulbDP.colour: .string("000003e803e8")]
+        )
+    }
+
     func testTuyaCommandFlags() {
         XCTAssertEqual(TuyaCommand.updateDPS.rawValue, 18)
         XCTAssertEqual(TuyaCommand.reqDevInfo.rawValue, 37)

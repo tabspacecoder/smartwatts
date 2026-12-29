@@ -74,14 +74,20 @@ public struct BulbState: Sendable, Equatable {
 public enum BulbCommand {
     public static func power(_ on: Bool) -> DPS { [BulbDP.power: .bool(on)] }
 
-    public static func white(brightness: Int, temperature: Int) -> DPS {
-        [BulbDP.power: .bool(true), BulbDP.mode: .string(BulbMode.white.rawValue),
-         BulbDP.brightness: .int(min(max(brightness, 10), 1000)),
-         BulbDP.temperature: .int(min(max(temperature, 0), 1000))]
+    /// `turnOn: false` leaves power alone: a light that is off stays off and keeps the new mode for next time.
+    public static func white(brightness: Int, temperature: Int, turnOn: Bool = true) -> DPS {
+        withPower(turnOn, [BulbDP.mode: .string(BulbMode.white.rawValue),
+                           BulbDP.brightness: .int(min(max(brightness, 10), 1000)),
+                           BulbDP.temperature: .int(min(max(temperature, 0), 1000))])
     }
 
-    public static func colour(_ hsv: HSV) -> DPS {
-        [BulbDP.power: .bool(true), BulbDP.mode: .string(BulbMode.colour.rawValue), BulbDP.colour: .string(hsv.hex)]
+    /// `turnOn: false` leaves power alone, as for `white`.
+    public static func colour(_ hsv: HSV, turnOn: Bool = true) -> DPS {
+        withPower(turnOn, [BulbDP.mode: .string(BulbMode.colour.rawValue), BulbDP.colour: .string(hsv.hex)])
+    }
+
+    private static func withPower(_ turnOn: Bool, _ dps: DPS) -> DPS {
+        turnOn ? dps.merging(power(true)) { $1 } : dps
     }
 
     public static func countdown(seconds: Int) -> DPS { [BulbDP.countdown: .int(min(max(seconds, 0), 86400))] }
